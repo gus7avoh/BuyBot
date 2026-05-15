@@ -1,0 +1,344 @@
+# Documentação da Arquitetura — Chatbot de Vendas com LangGraph
+
+## Objetivo do Projeto
+
+Desenvolver um chatbot de vendas inteligente utilizando:
+
+- LangGraph
+- RAG (Retrieval-Augmented Generation)
+- análise de sentimento
+- memória conversacional
+- banco vetorial
+- persistência em banco relacional
+- futura integração com FastAPI
+
+---
+
+# Estrutura Geral do Projeto
+
+```text
+project/
+│
+├── app/
+│   ├── graph/
+│   ├── llm/
+│   ├── rag/
+│   ├── sentiment/
+│   ├── database/
+│   ├── services/
+│   ├── api/
+│   ├── config/
+│   └── main.py
+│
+├── data/
+├── tests/
+├── requirements.txt
+└── .env
+```
+
+---
+
+# 1. Diretório `graph/`
+
+Responsável pela orquestração do fluxo conversacional utilizando LangGraph.
+
+## `graph/state.py`
+
+Define o estado global compartilhado entre os nós do grafo.
+
+### Responsabilidades
+
+- armazenar contexto da conversa
+- guardar resultado do RAG
+- armazenar sentimento
+- armazenar intenção
+- armazenar resposta final
+
+### Exemplo esperado
+
+```python
+class ChatState(TypedDict):
+    user_message: str
+    chat_history: list
+    retrieved_docs: list
+    sentiment: str
+    intent: str
+    response: str
+```
+
+---
+
+## `graph/builder.py`
+
+Responsável por construir o fluxo do LangGraph.
+
+### Responsabilidades
+
+- criar o StateGraph
+- registrar nós
+- registrar edges
+- definir fluxo principal
+
+### Deve conter
+
+- função `build_graph()`
+- definição de START e END
+- configuração de roteamento
+
+---
+
+# Diretório `graph/nodes/`
+
+Cada arquivo representa um nó do fluxo.
+
+## `graph/nodes/router.py`
+
+Responsável por identificar a intenção da mensagem.
+
+### Objetivo
+
+Classificar:
+
+- compra
+- suporte
+- reclamação
+- saudação
+- dúvidas
+
+---
+
+## `graph/nodes/sentiment.py`
+
+Responsável pela análise emocional do usuário.
+
+### Objetivo
+
+Detectar:
+
+- positivo
+- negativo
+- neutro
+
+---
+
+## `graph/nodes/rag.py`
+
+Responsável pela recuperação de contexto no banco vetorial.
+
+### Objetivo
+
+Buscar informações relevantes para responder o usuário.
+
+---
+
+## `graph/nodes/sales.py`
+
+Responsável pela lógica de vendas.
+
+### Objetivo
+
+Aplicar estratégias comerciais baseadas em:
+
+- sentimento
+- intenção
+- contexto recuperado
+
+---
+
+## `graph/nodes/response.py`
+
+Responsável por gerar a resposta final usando o LLM.
+
+### Objetivo
+
+Montar prompt final e chamar o modelo.
+
+---
+
+# 2. Diretório `llm/`
+
+Responsável pela comunicação com modelos de linguagem.
+
+## `llm/models.py`
+
+Centraliza inicialização dos modelos.
+
+## `llm/embeddings.py`
+
+Responsável pelos embeddings.
+
+## `llm/prompts/`
+
+Contém prompts separados por função.
+
+---
+
+# 3. Diretório `rag/`
+
+Responsável pelo sistema RAG.
+
+## `rag/vector_store.py`
+
+Gerencia conexão com banco vetorial.
+
+## `rag/retriever.py`
+
+Responsável pela busca semântica.
+
+## `rag/chunking.py`
+
+Responsável por quebrar documentos.
+
+## `rag/ingestion.py`
+
+Pipeline de ingestão.
+
+---
+
+# 4. Diretório `sentiment/`
+
+Responsável pela lógica emocional.
+
+## `sentiment/analyzer.py`
+
+Centraliza análise de sentimento.
+
+## `sentiment/rules.py`
+
+Regras complementares.
+
+---
+
+# 5. Diretório `database/`
+
+Responsável pela persistência relacional.
+
+## `database/postgres.py`
+
+Configuração do banco.
+
+## `database/models.py`
+
+Modelos ORM.
+
+## `database/repositories/`
+
+Responsável pelo acesso aos dados.
+
+---
+
+# 6. Diretório `services/`
+
+Camada de negócio.
+
+## `services/chat_service.py`
+
+Serviço principal do chatbot.
+
+## `services/sales_service.py`
+
+Regras de vendas.
+
+---
+
+# 7. Diretório `api/`
+
+Futuro backend HTTP.
+
+## `api/routes/`
+
+Endpoints REST.
+
+## `api/schemas/`
+
+Schemas Pydantic.
+
+---
+
+# 8. Diretório `config/`
+
+Configurações globais.
+
+## `config/settings.py`
+
+Gerencia variáveis de ambiente.
+
+## `config/logging.py`
+
+Sistema de logs.
+
+---
+
+# 9. Arquivo `main.py`
+
+Ponto de entrada principal.
+
+---
+
+# 10. Diretório `data/`
+
+Armazena dados do RAG.
+
+## `data/documents/`
+
+Documentos brutos.
+
+## `data/vector_store/`
+
+Persistência local do banco vetorial.
+
+---
+
+# 11. Diretório `tests/`
+
+Testes automatizados.
+
+---
+
+# Fluxo Completo do Sistema
+
+```text
+Usuário
+↓
+Router Node
+↓
+Sentiment Node
+↓
+RAG Node
+↓
+Sales Node
+↓
+Response Node
+↓
+Resposta final
+```
+
+---
+
+# Tecnologias Recomendadas
+
+| Camada | Tecnologia |
+|---|---|
+| Orquestração | LangGraph |
+| API futura | FastAPI |
+| Banco vetorial | Chroma |
+| Banco relacional | PostgreSQL |
+| ORM | SQLAlchemy |
+| Embeddings | OpenAI Embeddings |
+| Sentimento | transformers |
+| Validação | Pydantic |
+
+---
+
+# Resultado Esperado
+
+O sistema será capaz de:
+
+- conversar naturalmente
+- entender intenção de compra
+- analisar emoções
+- consultar base de conhecimento
+- responder usando RAG
+- sugerir produtos
+- manter histórico
+- futuramente servir frontend via API REST/WebSocket
